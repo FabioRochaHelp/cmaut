@@ -1,0 +1,15 @@
+node_modules
+dist
+.env.local
+.env.*.local
+scripts/*.json
+*.log
+# Configuração do banco e anexos enviados (nunca versionar)
+public/api/config.php
+public/api/arquivos/*
+!public/api/arquivos/.htaccess
+# Backup da versão Firebase (contém a chave de serviço) e pacote gerado pelo build
+backup/
+hostinger/cmaut-site.zip
+# Planilha do curso com dados pessoais de instrutores
+docs/*.xlsx

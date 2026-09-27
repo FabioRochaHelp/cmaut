@@ -1,0 +1,28 @@
+# Sistema do Curso de Mergulho Autônomo – Hostinger (Apache/LiteSpeed)
+Options -Indexes
+DirectoryIndex index.html
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Força HTTPS (o login usa cookie seguro); localhost fica de fora (desenvolvimento)
+  RewriteCond %{HTTPS} off
+  RewriteCond %{HTTP:X-Forwarded-Proto} !https
+  RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1)(:[0-9]+)?$
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+  # API em PHP
+  RewriteRule ^api/ - [L]
+
+  # Rotas do app (Vue Router em modo history)
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^ index.html [L]
+</IfModule>
+
+# O service worker e o index.html não podem ficar em cache (atualizações do app)
+<FilesMatch "^(sw\.js|index\.html|manifest\.webmanifest)$">
+  <IfModule mod_headers.c>
+    Header set Cache-Control "no-cache, must-revalidate"
+  </IfModule>
+</FilesMatch>

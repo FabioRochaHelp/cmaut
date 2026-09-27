@@ -1,0 +1,51 @@
+# Ambiente de desenvolvimento: npm run ambiente (sobe) / npm run ambiente:parar
+# O app roda no host com "npm run dev" e repassa /api para o Apache abaixo.
+name: cmaut-dev
+
+services:
+  mysql:
+    image: mysql:8.0
+    restart: unless-stopped
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    environment:
+      MYSQL_ROOT_PASSWORD: cmaut-root
+      MYSQL_DATABASE: cmaut
+      MYSQL_USER: cmaut
+      MYSQL_PASSWORD: cmaut-dev
+    volumes:
+      - dados:/var/lib/mysql
+      # Executado só na primeira subida (volume vazio): tabelas + coordenação inicial
+      - ../hostinger/banco.sql:/docker-entrypoint-initdb.d/01-banco.sql:ro
+    ports:
+      - "127.0.0.1:3406:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-ucmaut", "-pcmaut-dev"]
+      interval: 3s
+      retries: 40
+
+  api:
+    build: .
+    restart: unless-stopped
+    volumes:
+      - ../public:/var/www/html
+      - ./config.php:/var/www/html/api/config.php:ro
+    ports:
+      - "127.0.0.1:8010:80"
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  phpmyadmin:
+    image: phpmyadmin:5
+    restart: unless-stopped
+    environment:
+      PMA_HOST: mysql
+      PMA_USER: cmaut
+      PMA_PASSWORD: cmaut-dev
+    ports:
+      - "127.0.0.1:8411:80"
+    depends_on:
+      - mysql
+
+volumes:
+  dados:

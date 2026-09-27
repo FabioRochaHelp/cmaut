@@ -1,0 +1,10 @@
+# Só o index.php da API é acessível; o config.php e demais arquivos ficam bloqueados
+<FilesMatch "^(?!index\.php$).*\.php$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Deny from all
+  </IfModule>
+</FilesMatch>
+Options -Indexes
