@@ -13,3 +13,8 @@ backup/
 hostinger/cmaut-site.zip
 # Planilha do curso com dados pessoais de instrutores
 docs/*.xlsx
+# Variáveis de ambiente (nunca versionar valores reais)
+.env
+.env.*
+!.env.example
+!.env.exemplo
